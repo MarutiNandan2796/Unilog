@@ -1,0 +1,133 @@
+[
+  {
+    "input": {
+      "Mfg_Part_Num": "PDSH4816AF",
+      "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+      "E1_Brand": "frigidare",
+      "Unilog_Brand": "-- Unbranded --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Frigidaire Home Products"
+    },
+    "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+    "classification_confidence": 0.9,
+    "classification_trace": "matched keyword 'dishwasher' in Part_Desc",
+    "manufacturer": {
+      "manufacturer": "Frigidaire",
+      "brand": "FRIGIDAIRE\u00ae",
+      "confidence": 1.0,
+      "source": "fuzzy-matched 'frigidare' -> 'Frigidaire' (100%)"
+    },
+    "attributes": {
+      "Material": "Stainless Steel"
+    },
+    "attribute_trace": {
+      "Material": "matched token 'ss' in Part_Desc"
+    },
+    "missing_required_attrs": [
+      "Series",
+      "Mounting",
+      "Wash Cycles",
+      "Sound Level",
+      "Color/Finish",
+      "Voltage",
+      "Amperage"
+    ],
+    "lov_violations": [],
+    "generated": {
+      "title": "FRIGIDAIRE\u00ae PDSH4816AF Built-In Dishwashers Stainless Steel",
+      "invoice_desc": "FRIGIDAIRE\u00ae PDSH4816AF BUILT-IN DISHWASH"
+    },
+    "overall_confidence": 0.92,
+    "needs_review": true,
+    "review_reason": [
+      "missing: Series, Mounting, Wash Cycles, Sound Level, Color/Finish, Voltage, Amperage"
+    ]
+  },
+  {
+    "input": {
+      "Mfg_Part_Num": "CPLG-0375-BRS",
+      "Part_Desc": "3/8 CPLG BRS 150#",
+      "E1_Brand": "-- No Unilog Brand --",
+      "Unilog_Brand": "-- Unbranded --",
+      "DIB_Brand": "parker hannafin",
+      "Part_Manuf": "Parker Hannifin Corp"
+    },
+    "classpath": "Plumbing > Pipe Fittings > Couplings",
+    "classification_confidence": 0.9,
+    "classification_trace": "matched keyword 'cplg' in Part_Desc",
+    "manufacturer": {
+      "manufacturer": "Parker Hannifin Corporation",
+      "brand": "PARKER\u00ae",
+      "confidence": 1.0,
+      "source": "fuzzy-matched 'parker hannafin' -> 'Parker Hannifin Corporation' (100%)"
+    },
+    "attributes": {
+      "Material": "Brass",
+      "Pressure Rating": "150 psi class",
+      "Size": "3/8 in"
+    },
+    "attribute_trace": {
+      "Material": "matched token 'brs' in Part_Desc",
+      "Pressure Rating": "matched '150#' in Part_Desc",
+      "Size": "matched '3/8' in Part_Desc"
+    },
+    "missing_required_attrs": [
+      "Fitting Type",
+      "Connection Type"
+    ],
+    "lov_violations": [],
+    "generated": {
+      "title": "PARKER\u00ae CPLG-0375-BRS Couplings Brass, 150 psi class, 3/8 in",
+      "invoice_desc": "PARKER\u00ae CPLG-0375-BRS COUPLINGS BRASS, 1"
+    },
+    "overall_confidence": 0.89,
+    "needs_review": true,
+    "review_reason": [
+      "missing: Fitting Type, Connection Type"
+    ]
+  },
+  {
+    "input": {
+      "Mfg_Part_Num": "MK-7425-CH",
+      "Part_Desc": "MK7425 Kitchen Fct SGL HDL Chrm 1.5GPM Deck",
+      "E1_Brand": "moen",
+      "Unilog_Brand": "-- Unbranded --",
+      "DIB_Brand": "-- No DIB Brand --",
+      "Part_Manuf": "Moen Inc"
+    },
+    "classpath": "Kitchen & Bath > Faucets > Kitchen Faucets",
+    "classification_confidence": 0.9,
+    "classification_trace": "matched keyword 'fct' in Part_Desc",
+    "manufacturer": {
+      "manufacturer": "Moen Incorporated",
+      "brand": "MOEN\u00ae",
+      "confidence": 1.0,
+      "source": "fuzzy-matched 'moen' -> 'Moen Incorporated' (100%)"
+    },
+    "attributes": {
+      "Handle Type": "Single Handle",
+      "Mount Type": "Deck Mount",
+      "Finish": "Chrome",
+      "Flow Rate": "1.5 GPM"
+    },
+    "attribute_trace": {
+      "Handle Type": "matched token 'sgl hdl' in Part_Desc",
+      "Mount Type": "matched token 'deck' in Part_Desc",
+      "Finish": "matched token 'chrm' in Part_Desc",
+      "Flow Rate": "matched '1.5GPM' in Part_Desc"
+    },
+    "missing_required_attrs": [
+      "Spout Height"
+    ],
+    "lov_violations": [],
+    "generated": {
+      "title": "MOEN\u00ae MK-7425-CH Kitchen Faucets Single Handle, Deck Mount, Chrome",
+      "invoice_desc": "MOEN\u00ae MK-7425-CH KITCHEN FAUCETS SINGLE "
+    },
+    "overall_confidence": 0.88,
+    "needs_review": true,
+    "review_reason": [
+      "missing: Spout Height"
+    ]
+  }
+]
