@@ -36,6 +36,7 @@ to run the same logic interactively against any row you type in.
 - `sample_input.py` — sample raw catalogue rows
 - `render_screenshots.py` — renders the MVP screenshots from real pipeline output
 - `live_demo.html` — interactive, in-browser port of the same pipeline logic
+- `unihack_prototype_submission.pptx` — the hackathon submission deck
 
 ## Note on data
 
