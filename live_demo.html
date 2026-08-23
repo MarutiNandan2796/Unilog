@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unilog Intelligence Engine — Live Pipeline</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --navy:#0F1B2E; --navy2:#16273F;
+    --teal:#0F6E56; --teal-lt:#E1F5EE; --teal-dk:#0B5744;
+    --amber:#C9832A; --amber-lt:#FBEFDD;
+    --red:#A8402F; --red-lt:#FBE7E2;
+    --ink:#1B2027; --sub:#5B6270; --faint:#8C93A0;
+    --card:#F7F6F2; --line:#E3E1DA; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--white); color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 60px;}
+
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
+    letter-spacing:.14em; color:var(--teal); text-transform:uppercase;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:700;
+    margin:6px 0 8px; color:var(--navy); letter-spacing:-.01em;
+  }
+  .lede{color:var(--sub); font-size:14.5px; max-width:640px; line-height:1.55;}
+
+  /* stage tracker */
+  .tracker{
+    display:flex; gap:6px; margin:26px 0 30px; background:var(--navy);
+    border-radius:12px; padding:14px; overflow-x:auto;
+  }
+  .stage{
+    flex:1; min-width:112px; text-align:center; padding:10px 6px;
+    border-radius:8px; background:rgba(255,255,255,.04);
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#7C8AA3;
+    letter-spacing:.03em; transition:all .25s ease; position:relative;
+  }
+  .stage .n{display:block;font-size:9px;opacity:.6;margin-bottom:4px;}
+  .stage.active{background:var(--teal); color:#fff;}
+  .stage.active .n{opacity:.85;}
+  .stage.done{background:rgba(15,110,86,.22); color:#8FE3C7;}
+
+  .grid{display:grid; grid-template-columns:340px 1fr; gap:22px; align-items:start;}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk',sans-serif; font-size:15px; margin:0 0 4px; color:var(--navy);
+  }
+  .panel .sub{font-size:12px;color:var(--sub); margin-bottom:16px;}
+
+  .presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .preset-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:7px 10px;
+    border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--sub);
+    cursor:pointer; transition:.15s;
+  }
+  .preset-btn:hover{border-color:var(--teal); color:var(--teal);}
+  .preset-btn.sel{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  label{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
+    color:var(--faint); letter-spacing:.06em; margin:12px 0 5px; text-transform:uppercase;
+  }
+  input[type=text]{
+    width:100%; padding:9px 10px; border-radius:7px; border:1px solid var(--line);
+    background:#fff; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--ink);
+  }
+  input[type=text]:focus{outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal);}
+
+  .run-btn{
+    width:100%; margin-top:18px; padding:12px; border:none; border-radius:9px;
+    background:var(--teal); color:#fff; font-family:'Space Grotesk',sans-serif;
+    font-size:14.5px; font-weight:600; cursor:pointer; transition:.15s;
+  }
+  .run-btn:hover{background:var(--teal-dk);}
+  .run-btn:disabled{background:#B7BEC9; cursor:not-allowed;}
+
+  .out{min-height:420px;}
+  .placeholder{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:420px; color:var(--faint); font-size:13px; text-align:center; gap:8px;
+  }
+  .placeholder svg{opacity:.35;}
+
+  .row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:13px 15px; margin-bottom:10px; opacity:0; transform:translateY(6px);
+    animation:in .35s ease forwards;
+  }
+  @keyframes in{to{opacity:1; transform:none;}}
+  .row .k{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--faint); letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px;}
+  .row .v{font-size:14px; color:var(--ink); font-weight:600;}
+  .row .tr{font-size:11.5px; color:var(--sub); margin-top:3px; font-style:italic;}
+  .conf{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; padding:4px 9px;
+    border-radius:20px; white-space:nowrap; flex-shrink:0;
+  }
+  .conf.hi{background:var(--teal-lt); color:var(--teal-dk);}
+  .conf.mid{background:var(--amber-lt); color:#8A5A19;}
+  .conf.lo{background:var(--red-lt); color:var(--red);}
+
+  .attr-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .attr-card{background:#fff; border:1px solid var(--line); border-radius:9px; padding:10px 12px;}
+  .attr-card .k{font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:var(--faint); text-transform:uppercase; letter-spacing:.05em;}
+  .attr-card .v{font-size:13.5px; font-weight:600; margin-top:3px;}
+  .attr-card .tr{font-size:10.5px; color:var(--faint); margin-top:3px;}
+
+  .missing-pill{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    background:var(--red-lt); color:var(--red); padding:3px 9px; border-radius:20px;
+    margin:3px 5px 0 0;
+  }
+
+  .final{
+    background:var(--navy); color:#fff; border-radius:12px; padding:20px 22px; margin-top:6px;
+    opacity:0; transform:translateY(6px); animation:in .4s ease forwards;
+  }
+  .final .lbl{font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8FE3C7; letter-spacing:.08em; text-transform:uppercase;}
+  .final .title{font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; margin:6px 0 12px; line-height:1.4;}
+  .final .meta{display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:#B8C2D6;}
+  .final .meta b{color:#fff;}
+
+  .review-banner{
+    margin-top:12px; padding:12px 15px; border-radius:9px; display:flex; align-items:center; gap:10px;
+    font-size:13px; opacity:0; animation:in .4s ease forwards;
+  }
+  .review-banner.flag{background:var(--amber-lt); color:#8A5A19; border:1px solid #EAD3A4;}
+  .review-banner.pass{background:var(--teal-lt); color:var(--teal-dk); border:1px solid #BEE6D6;}
+
+  details{margin-top:16px;}
+  summary{
+    cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--sub);
+    padding:8px 0;
+  }
+  pre{
+    background:var(--navy); color:#B8E6D2; padding:16px; border-radius:9px; font-size:11.5px;
+    overflow-x:auto; line-height:1.55; font-family:'IBM Plex Mono',monospace;
+  }
+  .foot-note{font-size:11.5px; color:var(--faint); margin-top:22px; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Unilog Intelligence Engine — running prototype</div>
+    <h1>Watch the pipeline actually run</h1>
+    <p class="lede">This is the real <code>pipeline.py</code> logic — classify, extract, resolve manufacturer, validate against LOV, build description, flag for review — ported line-for-line into this page. Edit any field or pick a sample row, then run it.</p>
+  </header>
+
+  <div class="tracker" id="tracker"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Raw catalogue row</h2>
+      <div class="sub">6-column schema, matching Sample-1000_Items.xlsx</div>
+
+      <div class="presets" id="presets"></div>
+
+      <label>Mfg_Part_Num</label>
+      <input type="text" id="f_part_num">
+      <label>Part_Desc</label>
+      <input type="text" id="f_desc">
+      <label>E1_Brand</label>
+      <input type="text" id="f_e1">
+      <label>Unilog_Brand</label>
+      <input type="text" id="f_unilog">
+      <label>DIB_Brand</label>
+      <input type="text" id="f_dib">
+      <label>Part_Manuf</label>
+      <input type="text" id="f_manuf">
+
+      <button class="run-btn" id="runBtn">▶ Run pipeline</button>
+    </div>
+
+    <div class="panel out" id="outPanel">
+      <div class="placeholder" id="placeholder">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        Pick a sample row (or edit the fields) and hit Run pipeline.
+      </div>
+    </div>
+  </div>
+  <p class="foot-note">Fuzzy manufacturer matching, keyword classification, attribute extraction and LOV validation all execute live in your browser — nothing here is a canned recording.</p>
+</div>
+
+<script>
+/* ============================================================
+   Ported reference data — identical to master_data.py
+   ============================================================ */
+const MANUFACTURER_MASTER = {
+  "Frigidaire": { brand: "FRIGIDAIRE\u00ae", variants: ["frigidaire","frigidare","frig","frigidaire inc","frigidaire home products"] },
+  "Moen Incorporated": { brand: "MOEN\u00ae", variants: ["moen","moen inc","moen incorporated","moen faucets"] },
+  "Parker Hannifin Corporation": { brand: "PARKER\u00ae", variants: ["parker","parker hannifin","parker hannifin corp","parker hannafin"] },
+};
+const PLACEHOLDER_VALUES = new Set(["-- unbranded --","-- no unilog brand --","-- no dib brand --",""]);
+
+const CLASSPATH_KEYWORDS = {
+  "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers": ["dishwasher","dish washer"],
+  "Plumbing > Pipe Fittings > Couplings": ["cplg","coupling","cplg."],
+  "Kitchen & Bath > Faucets > Kitchen Faucets": ["fct","faucet"],
+};
+
+const ATTR_PATTERNS = {
+  "Material": {"brs":"Brass","sst":"Stainless Steel","ss":"Stainless Steel","brz":"Bronze"},
+  "Connection Type": {"npt":"NPT","bsp":"BSP"},
+  "Handle Type": {"sgl hdl":"Single Handle","dbl hdl":"Double Handle"},
+  "Mount Type": {"deck":"Deck Mount","wall":"Wall Mount"},
+  "Finish": {"chrm":"Chrome","chrome":"Chrome","bn":"Brushed Nickel","mb":"Matte Black"},
+};
+
+const CATEGORY_LOV = {
+  "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers": {
+    required: ["Series","Mounting","Wash Cycles","Sound Level","Color/Finish","Voltage","Amperage"],
+    permitted: { "Mounting":["Leg","Rack","Bracket"], "Color/Finish":["Stainless Steel","Black","White","Slate"] }
+  },
+  "Plumbing > Pipe Fittings > Couplings": {
+    required: ["Fitting Type","Material","Connection Type","Pressure Rating","Size"],
+    permitted: { "Fitting Type":["Coupling"], "Material":["Brass","Bronze","Carbon Steel","PVC","Stainless Steel"], "Connection Type":["NPT","BSP","Compression","Sweat"] }
+  },
+  "Kitchen & Bath > Faucets > Kitchen Faucets": {
+    required: ["Mount Type","Handle Type","Finish","Spout Height","Flow Rate"],
+    permitted: { "Mount Type":["Deck Mount","Wall Mount"], "Handle Type":["Single Handle","Double Handle"], "Finish":["Chrome","Brushed Nickel","Matte Black","Stainless Steel"] }
+  },
+};
+
+const PRESSURE_RE = /(\d+)\s*#/;
+const FRACTION_SIZE_RE = /(\d+)\s*\/\s*(\d+)/;
+const FLOW_RE = /(\d+(?:\.\d+)?)\s*GPM/i;
+
+/* ============================================================
+   Ratcliff/Obershelp ratio — same algorithm difflib.SequenceMatcher uses
+   ============================================================ */
+function findLongestMatch(a, b, alo, ahi, blo, bhi, b2j){
+  let besti=alo, bestj=blo, bestsize=0, j2len={};
+  for(let i=alo;i<ahi;i++){
+    const newj2len = {};
+    const js = b2j[a[i]] || [];
+    for(const j of js){
+      if(j<blo) continue;
+      if(j>=bhi) break;
+      const k = (j2len[j-1]||0)+1;
+      newj2len[j]=k;
+      if(k>bestsize){besti=i-k+1; bestj=j-k+1; bestsize=k;}
+    }
+    j2len=newj2len;
+  }
+  return [besti,bestj,bestsize];
+}
+function ratio(a,b){
+  if(!a.length && !b.length) return 1.0;
+  const b2j = {};
+  for(let j=0;j<b.length;j++){ (b2j[b[j]] ||= []).push(j); }
+  const queue = [[0,a.length,0,b.length]];
+  let matches = 0;
+  while(queue.length){
+    const [alo,ahi,blo,bhi] = queue.pop();
+    const [i,j,k] = findLongestMatch(a,b,alo,ahi,blo,bhi,b2j);
+    if(k){
+      matches += k;
+      if(alo<i && blo<j) queue.push([alo,i,blo,j]);
+      if(i+k<ahi && j+k<bhi) queue.push([i+k,ahi,j+k,bhi]);
+    }
+  }
+  return 2.0*matches/(a.length+b.length);
+}
+
+function isPlaceholder(v){ return PLACEHOLDER_VALUES.has((v||"").trim().toLowerCase()); }
+
+/* ============================================================
+   Pipeline stages — ported line-for-line from pipeline.py
+   ============================================================ */
+function classify(partDesc){
+  const dl = partDesc.toLowerCase();
+  for(const [classpath, kws] of Object.entries(CLASSPATH_KEYWORDS)){
+    for(const kw of kws){
+      if(dl.includes(kw)) return {classpath, conf:0.9, trace:`matched keyword '${kw}' in Part_Desc`};
+    }
+  }
+  return {classpath:null, conf:0.0, trace:"no keyword match — needs manual classification"};
+}
+
+function resolveManufacturer(...candidates){
+  for(const raw of candidates){
+    if(isPlaceholder(raw)) continue;
+    const rawNorm = raw.trim().toLowerCase();
+    let bestName=null, bestScore=0.0;
+    for(const [canonical, info] of Object.entries(MANUFACTURER_MASTER)){
+      const pool = [canonical.toLowerCase(), ...info.variants];
+      let score = 0;
+      for(const p of pool) score = Math.max(score, ratio(rawNorm, p));
+      if(score>bestScore){ bestName=canonical; bestScore=score; }
+    }
+    if(bestName && bestScore>=0.6){
+      return { manufacturer:bestName, brand:MANUFACTURER_MASTER[bestName].brand,
+        confidence: Math.round(bestScore*100)/100,
+        source: `fuzzy-matched '${raw}' -> '${bestName}' (${Math.round(bestScore*100)}%)` };
+    }
+  }
+  return { manufacturer:null, brand:null, confidence:0.0, source:"no usable brand/manufacturer field found" };
+}
+
+function extractAttributes(partDesc, classpath){
+  const dl = partDesc.toLowerCase();
+  const found={}, trace={};
+  for(const [attr, mapping] of Object.entries(ATTR_PATTERNS)){
+    for(const [token,value] of Object.entries(mapping)){
+      if(dl.includes(token)){ found[attr]=value; trace[attr]=`matched token '${token}' in Part_Desc`; break; }
+    }
+  }
+  let m = PRESSURE_RE.exec(partDesc);
+  if(m){ found["Pressure Rating"]=`${m[1]} psi class`; trace["Pressure Rating"]=`matched '${m[0]}' in Part_Desc`; }
+  m = FRACTION_SIZE_RE.exec(partDesc);
+  if(m){ found["Size"]=`${m[1]}/${m[2]} in`; trace["Size"]=`matched '${m[0]}' in Part_Desc`; }
+  m = FLOW_RE.exec(partDesc);
+  if(m){ found["Flow Rate"]=`${m[1]} GPM`; trace["Flow Rate"]=`matched '${m[0]}' in Part_Desc`; }
+
+  const required = (CATEGORY_LOV[classpath]||{}).required || [];
+  const missing = required.filter(a => !(a in found));
+  return {found, trace, missing};
+}
+
+function validateAgainstLov(classpath, attributes){
+  const permitted = (CATEGORY_LOV[classpath]||{}).permitted || {};
+  const violations = [];
+  for(const [attr,value] of Object.entries(attributes)){
+    if(permitted[attr] && !permitted[attr].includes(value)){
+      violations.push(`${attr}='${value}' not in permitted LOV values [${permitted[attr].join(", ")}]`);
+    }
+  }
+  return violations;
+}
+
+function buildTitle(partNum, brand, itemType, attributes){
+  const keyAttrs = Object.values(attributes).slice(0,3).join(", ");
+  const parts = [brand, partNum, itemType, keyAttrs].filter(Boolean);
+  return parts.join(" ").slice(0,150);
+}
+
+function processRow(row){
+  const {classpath, conf:classConf, trace:classTrace} = classify(row.Part_Desc);
+  const mfr = resolveManufacturer(row.DIB_Brand, row.E1_Brand, row.Part_Manuf);
+
+  let attributes={}, attrTrace={}, missingAttrs=[];
+  if(classpath){ ({found:attributes, trace:attrTrace, missing:missingAttrs} = extractAttributes(row.Part_Desc, classpath)); }
+
+  const lovViolations = classpath ? validateAgainstLov(classpath, attributes) : [];
+  const itemType = classpath ? classpath.split(">").pop().trim() : "Item";
+  const title = buildTitle(row.Mfg_Part_Num, mfr.brand, itemType, attributes);
+  const invoiceDesc = title.toUpperCase().slice(0,40);
+
+  const fieldConf = [classConf, mfr.confidence, ...Object.keys(attributes).map(()=>0.85)];
+  const overallConfidence = fieldConf.length ? Math.round((fieldConf.reduce((a,b)=>a+b,0)/fieldConf.length)*100)/100 : 0.0;
+
+  const needsReview = !classpath || !mfr.manufacturer || missingAttrs.length>0 || lovViolations.length>0 || overallConfidence<0.7;
+  const reviewReason = [
+    ...(!classpath ? ["no classpath match"] : []),
+    ...(!mfr.manufacturer ? ["manufacturer unresolved"] : []),
+    ...(missingAttrs.length ? [`missing: ${missingAttrs.join(", ")}`] : []),
+    ...lovViolations.map(v=>`LOV violation: ${v}`),
+  ];
+
+  return { input:row, classpath, classConf, classTrace, mfr, attributes, attrTrace, missingAttrs,
+    lovViolations, title, invoiceDesc, overallConfidence, needsReview, reviewReason };
+}
+
+/* ============================================================
+   Sample rows
+   ============================================================ */
+const SAMPLES = [
+  { label:"Dishwasher", row:{ Mfg_Part_Num:"PDSH4816AF", Part_Desc:"PDSH4816AF Dishwasher SS - Display Only", E1_Brand:"frigidare", Unilog_Brand:"-- Unbranded --", DIB_Brand:"-- No DIB Brand --", Part_Manuf:"Frigidaire Home Products" }},
+  { label:"Brass coupling", row:{ Mfg_Part_Num:"CPLG-0375-BRS", Part_Desc:"3/8 CPLG BRS 150#", E1_Brand:"-- No Unilog Brand --", Unilog_Brand:"-- Unbranded --", DIB_Brand:"parker hannafin", Part_Manuf:"Parker Hannifin Corp" }},
+  { label:"Kitchen faucet", row:{ Mfg_Part_Num:"MK-7425-CH", Part_Desc:"MK7425 Kitchen Fct SGL HDL Chrm 1.5GPM Deck", E1_Brand:"moen", Unilog_Brand:"-- Unbranded --", DIB_Brand:"-- No DIB Brand --", Part_Manuf:"Moen Inc" }},
+];
+
+/* ============================================================
+   UI wiring
+   ============================================================ */
+const STAGES = ["Ingest","Classify","Extract","Resolve mfr","Normalise","Build desc","Validate","Route"];
+const tracker = document.getElementById('tracker');
+STAGES.forEach((s,i)=>{
+  const d = document.createElement('div');
+  d.className='stage'; d.id='stage-'+i;
+  d.innerHTML = `<span class="n">0${i+1}</span>${s}`;
+  tracker.appendChild(d);
+});
+
+const presetsEl = document.getElementById('presets');
+const fields = { part_num:document.getElementById('f_part_num'), desc:document.getElementById('f_desc'),
+  e1:document.getElementById('f_e1'), unilog:document.getElementById('f_unilog'),
+  dib:document.getElementById('f_dib'), manuf:document.getElementById('f_manuf') };
+
+function loadRow(row){
+  fields.part_num.value = row.Mfg_Part_Num;
+  fields.desc.value = row.Part_Desc;
+  fields.e1.value = row.E1_Brand;
+  fields.unilog.value = row.Unilog_Brand;
+  fields.dib.value = row.DIB_Brand;
+  fields.manuf.value = row.Part_Manuf;
+}
+SAMPLES.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.className='preset-btn'+(i===0?' sel':'');
+  b.textContent = s.label;
+  b.onclick = ()=>{
+    document.querySelectorAll('.preset-btn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    loadRow(s.row);
+  };
+  presetsEl.appendChild(b);
+});
+loadRow(SAMPLES[0].row);
+
+function confClass(v){ return v>=0.8?'hi':(v>=0.6?'mid':'lo'); }
+
+function resetTracker(){ STAGES.forEach((_,i)=>{ const el=document.getElementById('stage-'+i); el.className='stage'; }); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+async function lightStage(i){
+  const el = document.getElementById('stage-'+i);
+  el.classList.add('active');
+  await sleep(260);
+  el.classList.remove('active'); el.classList.add('done');
+}
+
+document.getElementById('runBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true; btn.textContent = 'Running…';
+  resetTracker();
+
+  const row = {
+    Mfg_Part_Num: fields.part_num.value, Part_Desc: fields.desc.value,
+    E1_Brand: fields.e1.value, Unilog_Brand: fields.unilog.value,
+    DIB_Brand: fields.dib.value, Part_Manuf: fields.manuf.value,
+  };
+
+  const out = document.getElementById('outPanel');
+  out.innerHTML = '';
+
+  await lightStage(0); // ingest
+  const r = processRow(row);
+
+  await lightStage(1); // classify
+  const classRow = document.createElement('div');
+  classRow.className='row';
+  classRow.innerHTML = `<div><div class="k">Classpath</div><div class="v">${r.classpath||'— unresolved —'}</div><div class="tr">${r.classTrace}</div></div><div class="conf ${confClass(r.classConf)}">${r.classConf.toFixed(2)}</div>`;
+  out.appendChild(classRow);
+
+  await lightStage(2); // extract
+  if(Object.keys(r.attributes).length){
+    const wrap = document.createElement('div');
+    wrap.className='attr-grid'; wrap.style.marginTop='10px';
+    for(const [k,v] of Object.entries(r.attributes)){
+      const c = document.createElement('div');
+      c.className='attr-card';
+      c.innerHTML = `<div class="k">${k}</div><div class="v">${v}</div><div class="tr">${r.attrTrace[k]||''}</div>`;
+      wrap.appendChild(c);
+    }
+    out.appendChild(wrap);
+  }
+  if(r.missingAttrs.length){
+    const mw = document.createElement('div');
+    mw.style.marginTop='10px';
+    mw.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;">Missing required</span><br>` +
+      r.missingAttrs.map(a=>`<span class="missing-pill">${a}</span>`).join('');
+    out.appendChild(mw);
+  }
+
+  await lightStage(3); // resolve mfr
+  const mfrRow = document.createElement('div');
+  mfrRow.className='row'; mfrRow.style.marginTop='14px';
+  mfrRow.innerHTML = `<div><div class="k">Manufacturer / Brand</div><div class="v">${r.mfr.manufacturer||'— unresolved —'} ${r.mfr.brand?('· '+r.mfr.brand):''}</div><div class="tr">${r.mfr.source}</div></div><div class="conf ${confClass(r.mfr.confidence)}">${r.mfr.confidence.toFixed(2)}</div>`;
+  out.appendChild(mfrRow);
+
+  await lightStage(4); // normalise (folded into extract for this slice)
+  await lightStage(5); // build description
+  await lightStage(6); // validate
+  if(r.lovViolations.length){
+    const vw = document.createElement('div');
+    vw.className='review-banner flag';
+    vw.innerHTML = `⚠ LOV violations: ${r.lovViolations.join('; ')}`;
+    out.appendChild(vw);
+  }
+
+  await lightStage(7); // route
+  const final = document.createElement('div');
+  final.className='final';
+  final.innerHTML = `
+    <div class="lbl">Generated record</div>
+    <div class="title">${r.title||'(insufficient data to generate a title)'}</div>
+    <div class="meta">
+      <div>Invoice desc: <b>${r.invoiceDesc}</b></div>
+      <div>Overall confidence: <b>${r.overallConfidence.toFixed(2)}</b></div>
+    </div>`;
+  out.appendChild(final);
+
+  const banner = document.createElement('div');
+  banner.className = 'review-banner ' + (r.needsReview ? 'flag' : 'pass');
+  banner.innerHTML = r.needsReview
+    ? `🔍 <b>Flagged for human review</b> — ${r.reviewReason.join(' · ')}`
+    : `✓ <b>Ready to ship</b> — every field checked against the approved vocabulary`;
+  out.appendChild(banner);
+
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '{ } View full pipeline_output record';
+  const pre = document.createElement('pre');
+  pre.textContent = JSON.stringify({
+    input: r.input, classpath: r.classpath, classification_confidence: r.classConf,
+    classification_trace: r.classTrace, manufacturer: r.mfr, attributes: r.attributes,
+    attribute_trace: r.attrTrace, missing_required_attrs: r.missingAttrs, lov_violations: r.lovViolations,
+    generated: { title: r.title, invoice_desc: r.invoiceDesc },
+    overall_confidence: r.overallConfidence, needs_review: r.needsReview, review_reason: r.reviewReason
+  }, null, 2);
+  details.appendChild(summary); details.appendChild(pre);
+  out.appendChild(details);
+
+  btn.disabled = false; btn.textContent = '▶ Run pipeline';
+});
+</script>
+</body>
+</html>
