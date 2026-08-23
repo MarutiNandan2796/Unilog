@@ -1,13 +1,3 @@
-"""
-Unilog Intelligence Engine — prototype pipeline.
-
-Stages: classify -> extract attributes -> resolve manufacturer/brand ->
-normalise units -> build descriptions -> validate -> flag for review.
-
-Every output field carries a confidence score (0-1) and a source trace,
-per the brief's requirement that generated values be checked, not guessed.
-Run: python3 pipeline.py
-"""
 import json
 import re
 import difflib
@@ -17,8 +7,6 @@ from sample_input import SAMPLE_ROWS
 
 PLACEHOLDER_VALUES = {"-- unbranded --", "-- no unilog brand --", "-- no dib brand --", ""}
 
-# Rough keyword routing to a classpath — the real system replaces this with
-# an LLM classification agent grounded in the full Unicat LOV.
 CLASSPATH_KEYWORDS = {
     "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers": ["dishwasher", "dish washer"],
     "Plumbing > Pipe Fittings > Couplings": ["cplg", "coupling", "cplg."],
@@ -112,7 +100,6 @@ def extract_attributes(part_desc: str, classpath: str):
         found["Flow Rate"] = f"{m.group(1)} GPM"
         trace["Flow Rate"] = f"matched '{m.group(0)}' in Part_Desc"
 
-    # gap analysis against the classpath's required attributes
     required = CATEGORY_LOV.get(classpath, {}).get("required_attrs", [])
     missing = [a for a in required if a not in found]
 

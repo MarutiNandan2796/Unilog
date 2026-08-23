@@ -1,11 +1,3 @@
-"""
-Representative raw catalogue rows, matching the 6-column schema described
-for Sample-1000_Items.xlsx: Mfg_Part_Num, Part_Desc, E1_Brand, Unilog_Brand,
-DIB_Brand, Part_Manuf. Includes the brief's own worked dishwasher example
-plus two illustrative rows in the Fittings and Faucets categories (those are
-the two categories the brief specs end-to-end).
-"""
-
 SAMPLE_ROWS = [
     {
         "Mfg_Part_Num": "PDSH4816AF",

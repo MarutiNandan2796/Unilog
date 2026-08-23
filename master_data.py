@@ -1,14 +1,3 @@
-"""
-Representative reference data, modeled on the structure described in the
-Unilog solution guide (UniCat_Manufacturer_and_Brand_List, Unilog_Master_UOM
-Standards, Decimal_Fraction, Unicat_Lov, FAUCETS_LOV, Fittings_LOV).
-
-This is a small illustrative slice, NOT the real 27k/161k/500-row files —
-swap in the actual uploaded xlsx files and the pipeline logic is unchanged.
-"""
-
-# --- Manufacturer / brand master list (sample slice) -----------------------
-# canonical_name -> (brand_name_with_symbol, known messy variants)
 MANUFACTURER_MASTER = {
     "Frigidaire": {
         "brand": "FRIGIDAIRE\u00ae",
@@ -25,7 +14,6 @@ MANUFACTURER_MASTER = {
     "-- Unbranded --": {"brand": None, "variants": ["-- unbranded --", "-- no unilog brand --", "-- no dib brand --", ""]},
 }
 
-# --- UOM approved abbreviations (sample slice) ------------------------------
 UOM_APPROVED = {
     "inch": "in", "inches": "in", "in.": "in", "\"": "in",
     "pound": "lb", "lbs": "lb", "lb.": "lb",
@@ -36,13 +24,11 @@ UOM_APPROVED = {
     "psi": "psi", "#": "#",  # pressure class shorthand kept as-is for fittings
 }
 
-# --- Decimal <-> fraction lookup (sample slice of the 63-row table) --------
 DECIMAL_TO_FRACTION = {
     0.015625: "1/64", 0.125: "1/8", 0.25: "1/4", 0.375: "3/8",
     0.5: "1/2", 0.625: "5/8", 0.75: "3/4", 0.875: "7/8",
 }
 
-# --- Category LOV (classpath -> required attrs -> permitted values) --------
 CATEGORY_LOV = {
     "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers": {
         "required_attrs": ["Series", "Mounting", "Wash Cycles", "Sound Level", "Color/Finish", "Voltage", "Amperage"],
@@ -69,7 +55,6 @@ CATEGORY_LOV = {
     },
 }
 
-# --- Content-guideline style rules (subset) --------------------------------
 FIELD_RULES = {
     "invoice_desc": {"max_len": 40, "case": "upper"},
     "mobile_desc": {"min_len": 60, "max_len": 80, "case": "title"},

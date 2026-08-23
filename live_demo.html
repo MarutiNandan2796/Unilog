@@ -7,35 +7,40 @@
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
   :root{
-    --navy:#0F1B2E; --navy2:#16273F;
-    --teal:#0F6E56; --teal-lt:#E1F5EE; --teal-dk:#0B5744;
-    --amber:#C9832A; --amber-lt:#FBEFDD;
-    --red:#A8402F; --red-lt:#FBE7E2;
-    --ink:#1B2027; --sub:#5B6270; --faint:#8C93A0;
-    --card:#F7F6F2; --line:#E3E1DA; --white:#FFFFFF;
+    --navy:#111827; --navy2:#1f2937;
+    --teal:#0d7c69; --teal-lt:#dff7f1; --teal-dk:#0a5d4b;
+    --amber:#c9882b; --amber-lt:#fff1dc;
+    --red:#b85642; --red-lt:#ffe5df;
+    --ink:#17212f; --sub:#526072; --faint:#7d8aa0;
+    --card:#fbfaf7; --line:#e8e2d7; --white:#ffffff;
+    --shadow:0 18px 40px rgba(17,24,39,0.08);
   }
   *{box-sizing:border-box;}
   body{
-    margin:0; background:var(--white); color:var(--ink);
+    margin:0; background:
+      radial-gradient(circle at top left, rgba(13,124,105,0.08), transparent 28%),
+      linear-gradient(180deg, #f4f1ea 0%, #ffffff 42%, #f7f5f2 100%);
+    color:var(--ink);
     font-family:'Inter',sans-serif;
   }
   .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 60px;}
 
   header{margin-bottom:28px;}
   .eyebrow{
-    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
-    letter-spacing:.14em; color:var(--teal); text-transform:uppercase;
+    display:inline-block; padding:7px 12px; border-radius:999px;
+    background:rgba(13,124,105,0.1); border:1px solid rgba(13,124,105,0.12);
+    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700;
+    letter-spacing:.12em; color:var(--teal); text-transform:uppercase;
   }
   h1{
-    font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:700;
-    margin:6px 0 8px; color:var(--navy); letter-spacing:-.01em;
+    font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:700;
+    margin:12px 0 10px; color:var(--navy); letter-spacing:-.03em;
   }
-  .lede{color:var(--sub); font-size:14.5px; max-width:640px; line-height:1.55;}
+  .lede{color:var(--sub); font-size:15px; max-width:700px; line-height:1.6;}
 
-  /* stage tracker */
   .tracker{
-    display:flex; gap:6px; margin:26px 0 30px; background:var(--navy);
-    border-radius:12px; padding:14px; overflow-x:auto;
+    display:flex; gap:8px; margin:26px 0 30px; background:linear-gradient(135deg, #121d2f, #1c2b3e);
+    border-radius:16px; padding:14px; overflow-x:auto; box-shadow:var(--shadow);
   }
   .stage{
     flex:1; min-width:112px; text-align:center; padding:10px 6px;
@@ -52,8 +57,9 @@
   @media (max-width:900px){.grid{grid-template-columns:1fr;}}
 
   .panel{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:20px;
+    background:rgba(255,255,255,0.72); border:1px solid rgba(17,24,39,0.06);
+    border-radius:18px; padding:22px; box-shadow:var(--shadow);
+    backdrop-filter: blur(4px);
   }
   .panel h2{
     font-family:'Space Grotesk',sans-serif; font-size:15px; margin:0 0 4px; color:var(--navy);
@@ -62,12 +68,12 @@
 
   .presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
   .preset-btn{
-    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:7px 10px;
-    border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--sub);
-    cursor:pointer; transition:.15s;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:8px 12px;
+    border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--sub);
+    cursor:pointer; transition:.15s; box-shadow:0 2px 8px rgba(17,24,39,0.04);
   }
-  .preset-btn:hover{border-color:var(--teal); color:var(--teal);}
-  .preset-btn.sel{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .preset-btn:hover{border-color:var(--teal); color:var(--teal); transform:translateY(-1px);}
+  .preset-btn.sel{background:linear-gradient(135deg, var(--navy), #23314d); color:#fff; border-color:var(--navy);}
 
   label{
     display:block; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
@@ -80,11 +86,12 @@
   input[type=text]:focus{outline:2px solid var(--teal); outline-offset:1px; border-color:var(--teal);}
 
   .run-btn{
-    width:100%; margin-top:18px; padding:12px; border:none; border-radius:9px;
-    background:var(--teal); color:#fff; font-family:'Space Grotesk',sans-serif;
-    font-size:14.5px; font-weight:600; cursor:pointer; transition:.15s;
+    width:100%; margin-top:18px; padding:12px 14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dk)); color:#fff;
+    font-family:'Space Grotesk',sans-serif; font-size:14.5px; font-weight:600;
+    cursor:pointer; transition:.15s; box-shadow:0 10px 18px rgba(13,124,105,0.18);
   }
-  .run-btn:hover{background:var(--teal-dk);}
+  .run-btn:hover{background:linear-gradient(135deg, var(--teal-dk), var(--teal)); transform:translateY(-1px);}
   .run-btn:disabled{background:#B7BEC9; cursor:not-allowed;}
 
   .out{min-height:420px;}
@@ -155,9 +162,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Unilog Intelligence Engine — running prototype</div>
-    <h1>Watch the pipeline actually run</h1>
-    <p class="lede">This is the real <code>pipeline.py</code> logic — classify, extract, resolve manufacturer, validate against LOV, build description, flag for review — ported line-for-line into this page. Edit any field or pick a sample row, then run it.</p>
+    <div class="eyebrow">Unilog catalog QA</div>
+    <h1>Intelligence engine dashboard</h1>
+    <p class="lede">A lightweight product-enrichment checker for catalog rows: classify, resolve brand, extract attributes, validate against LOVs, and flag anything that needs a human review.</p>
   </header>
 
   <div class="tracker" id="tracker"></div>
@@ -196,9 +203,6 @@
 </div>
 
 <script>
-/* ============================================================
-   Ported reference data — identical to master_data.py
-   ============================================================ */
 const MANUFACTURER_MASTER = {
   "Frigidaire": { brand: "FRIGIDAIRE\u00ae", variants: ["frigidaire","frigidare","frig","frigidaire inc","frigidaire home products"] },
   "Moen Incorporated": { brand: "MOEN\u00ae", variants: ["moen","moen inc","moen incorporated","moen faucets"] },
@@ -239,9 +243,6 @@ const PRESSURE_RE = /(\d+)\s*#/;
 const FRACTION_SIZE_RE = /(\d+)\s*\/\s*(\d+)/;
 const FLOW_RE = /(\d+(?:\.\d+)?)\s*GPM/i;
 
-/* ============================================================
-   Ratcliff/Obershelp ratio — same algorithm difflib.SequenceMatcher uses
-   ============================================================ */
 function findLongestMatch(a, b, alo, ahi, blo, bhi, b2j){
   let besti=alo, bestj=blo, bestsize=0, j2len={};
   for(let i=alo;i<ahi;i++){
@@ -278,9 +279,6 @@ function ratio(a,b){
 
 function isPlaceholder(v){ return PLACEHOLDER_VALUES.has((v||"").trim().toLowerCase()); }
 
-/* ============================================================
-   Pipeline stages — ported line-for-line from pipeline.py
-   ============================================================ */
 function classify(partDesc){
   const dl = partDesc.toLowerCase();
   for(const [classpath, kws] of Object.entries(CLASSPATH_KEYWORDS)){
@@ -375,18 +373,12 @@ function processRow(row){
     lovViolations, title, invoiceDesc, overallConfidence, needsReview, reviewReason };
 }
 
-/* ============================================================
-   Sample rows
-   ============================================================ */
 const SAMPLES = [
   { label:"Dishwasher", row:{ Mfg_Part_Num:"PDSH4816AF", Part_Desc:"PDSH4816AF Dishwasher SS - Display Only", E1_Brand:"frigidare", Unilog_Brand:"-- Unbranded --", DIB_Brand:"-- No DIB Brand --", Part_Manuf:"Frigidaire Home Products" }},
   { label:"Brass coupling", row:{ Mfg_Part_Num:"CPLG-0375-BRS", Part_Desc:"3/8 CPLG BRS 150#", E1_Brand:"-- No Unilog Brand --", Unilog_Brand:"-- Unbranded --", DIB_Brand:"parker hannafin", Part_Manuf:"Parker Hannifin Corp" }},
   { label:"Kitchen faucet", row:{ Mfg_Part_Num:"MK-7425-CH", Part_Desc:"MK7425 Kitchen Fct SGL HDL Chrm 1.5GPM Deck", E1_Brand:"moen", Unilog_Brand:"-- Unbranded --", DIB_Brand:"-- No DIB Brand --", Part_Manuf:"Moen Inc" }},
 ];
 
-/* ============================================================
-   UI wiring
-   ============================================================ */
 const STAGES = ["Ingest","Classify","Extract","Resolve mfr","Normalise","Build desc","Validate","Route"];
 const tracker = document.getElementById('tracker');
 STAGES.forEach((s,i)=>{
@@ -421,6 +413,13 @@ SAMPLES.forEach((s,i)=>{
   presetsEl.appendChild(b);
 });
 loadRow(SAMPLES[0].row);
+
+// Auto-run the first sample row when the page loads so the demo starts in a ready state.
+window.addEventListener('load', () => {
+  const firstPreset = document.querySelector('.preset-btn');
+  if (firstPreset) firstPreset.click();
+  document.getElementById('runBtn').click();
+});
 
 function confClass(v){ return v>=0.8?'hi':(v>=0.6?'mid':'lo'); }
 
